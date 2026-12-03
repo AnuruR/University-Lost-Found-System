@@ -9,10 +9,10 @@ pipeline {
     }
 
     environment {
-        DOCKERHUB_USER = 'eg235833'
-
         BACKEND_IMAGE = 'eg235833/ulfs-backend'
         FRONTEND_IMAGE = 'eg235833/ulfs-frontend'
+
+        DEPLOY_DIR = '/home/user/University-Lost-Found-System'
     }
 
     stages {
@@ -26,8 +26,6 @@ pipeline {
 
         stage('Build Backend') {
             steps {
-                echo 'Building ULFS Backend Docker Image...'
-
                 sh '''
                     docker build \
                         -t ${BACKEND_IMAGE}:latest \
@@ -39,8 +37,6 @@ pipeline {
 
         stage('Build Frontend') {
             steps {
-                echo 'Building ULFS Frontend Docker Image...'
-
                 sh '''
                     docker build \
                         -t ${FRONTEND_IMAGE}:latest \
@@ -50,7 +46,7 @@ pipeline {
             }
         }
 
-        stage('Docker Hub Login and Push') {
+        stage('Push Images to Docker Hub') {
             steps {
                 withCredentials([
                     usernamePassword(
@@ -75,15 +71,66 @@ pipeline {
                 }
             }
         }
+
+        stage('Deploy to Machine A') {
+            steps {
+                sh '''
+                    echo "Deploying ULFS on Machine A..."
+
+                    cd "$DEPLOY_DIR"
+
+                    echo "Pulling updated images..."
+                    docker compose pull
+
+                    echo "Updating application..."
+                    docker compose up -d --remove-orphans
+
+                    echo "Checking deployment..."
+                    docker compose ps
+                '''
+            }
+        }
+
+        stage('Verify Deployment') {
+            steps {
+                sh '''
+                    cd "$DEPLOY_DIR"
+
+                    echo "Checking container health..."
+
+                    for service in backend frontend mongodb; do
+                        container_id=$(docker compose ps -q "$service")
+
+                        if [ -z "$container_id" ]; then
+                            echo "ERROR: $service container not found"
+                            exit 1
+                        fi
+
+                        status=$(docker inspect \
+                            --format='{{.State.Status}}' \
+                            "$container_id")
+
+                        if [ "$status" != "running" ]; then
+                            echo "ERROR: $service is not running"
+                            exit 1
+                        fi
+
+                        echo "$service: $status"
+                    done
+
+                    echo "ULFS deployment verification completed!"
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo 'ULFS images successfully pushed to Docker Hub!'
+            echo 'ULFS CI/CD Pipeline completed successfully!'
         }
 
         failure {
-            echo 'ULFS pipeline failed. Check Console Output.'
+            echo 'ULFS CI/CD Pipeline failed. Check Console Output.'
         }
     }
 }
