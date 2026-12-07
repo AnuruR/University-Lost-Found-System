@@ -90,6 +90,17 @@ pipeline {
                 '''
             }
         }
+	
+	stage('Deploy to Azure') {
+    		steps {
+        		sh '''
+            		echo "Deploying ULFS to Azure..."
+            		ansible-playbook \
+                	-i /home/user/ulfs-infrastructure/inventory.ini \
+                	/home/user/ulfs-infrastructure/deploy-azure.yml
+        	'''
+    		}
+	}
 
         stage('Verify Deployment') {
             steps {
