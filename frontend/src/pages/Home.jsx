@@ -31,7 +31,7 @@ const Home = ({ user }) => {
           </span>
           <h1 className="mt-6 text-4xl font-semibold leading-tight tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
             Lost something?
-            <span className="block text-teal-700">Let’s bring it back.</span>
+            <span className="block text-teal-700">Let’s find out</span>
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
             A helpful place for students to report lost belongings, share found
