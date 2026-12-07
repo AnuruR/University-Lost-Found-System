@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 html {
   min-width: 320px;
   min-height: 100%;
@@ -19,6 +21,20 @@ body {
     radial-gradient(ellipse at 90% 30%, rgb(204 251 241 / 70%), transparent 38rem),
     linear-gradient(145deg, #f8fffe 0%, #effcf9 48%, #ecfdf5 100%);
   background-attachment: fixed;
+}
+
+html.dark {
+  color-scheme: dark;
+  background: #04121a;
+}
+
+html.dark body {
+  color: #ccfbf1;
+  background-color: #04121a;
+  background-image:
+    radial-gradient(ellipse at 12% 8%, rgb(20 184 166 / 14%), transparent 34rem),
+    radial-gradient(ellipse at 90% 30%, rgb(16 185 129 / 10%), transparent 38rem),
+    linear-gradient(145deg, #020617 0%, #04121a 48%, #052e2b 100%);
 }
 
 button,
